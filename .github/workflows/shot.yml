@@ -1,0 +1,34 @@
+name: shot
+# Uji tampilan preview Sistem Pepo (pepo362). Dipicu Pepo lewat workflow_dispatch sebelum rilis Sistem; hanya akun dengan
+# akses tulis ke repo ini yang bisa memicunya. Log bersih: tanpa URL, isi halaman, atau token.
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: ID uji tampilan dari Pepo
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: shot-${{ github.event.inputs.job_id }}
+  cancel-in-progress: false
+jobs:
+  shot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Pasang browser
+        run: |
+          npm install --no-audit --no-fund --loglevel=error
+          npx playwright install --with-deps chromium > /dev/null
+          sudo apt-get install -y -qq fonts-noto-core > /dev/null || true
+      - name: Uji tampilan
+        run: node shot.js
+        env:
+          PEPO_API: ${{ secrets.PEPO_API }}
+          PEPO_RENDER_TOKEN: ${{ secrets.PEPO_RENDER_TOKEN }}
+          JOB_ID: ${{ github.event.inputs.job_id }}
