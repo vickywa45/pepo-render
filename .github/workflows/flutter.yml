@@ -1,0 +1,52 @@
+name: flutter
+# Build & uji Flutter proyek user Pepo (pepo370). Dipicu Pepo (alat build_flutter) lewat workflow_dispatch; hanya akun
+# dengan akses tulis ke repo ini yang bisa memicunya. Log bersih: tanpa kode, isi log build, URL, atau token.
+# sample=1: uji mesin dengan proyek contoh bawaan Flutter (tanpa Pepo).
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: ID build Flutter dari Pepo
+        required: false
+        default: ''
+      sample:
+        description: Uji mesin dengan proyek contoh (1 = ya)
+        required: false
+        default: '0'
+permissions:
+  contents: read
+concurrency:
+  group: flutter-${{ github.event.inputs.job_id || github.run_id }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-v1
+      - name: Lisensi Android
+        run: yes | flutter doctor --android-licenses > /dev/null 2>&1 || true
+      - name: Build & uji
+        run: node flutter.js
+        env:
+          PEPO_API: ${{ secrets.PEPO_API }}
+          PEPO_RENDER_TOKEN: ${{ secrets.PEPO_RENDER_TOKEN }}
+          JOB_ID: ${{ github.event.inputs.job_id }}
+          SAMPLE: ${{ github.event.inputs.sample }}

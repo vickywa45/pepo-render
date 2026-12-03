@@ -2,7 +2,7 @@
   "name": "pepo-render",
   "private": true,
   "version": "1.0.0",
-  "description": "Perender MP4 animasi video Pepo (GitHub Actions)",
+  "description": "Pekerja GitHub Actions Pepo: perender MP4, uji tampilan, build Flutter",
   "scripts": { "render": "node render.js" },
   "dependencies": { "playwright": "1.49.1" },
   "engines": { "node": ">=20" }
